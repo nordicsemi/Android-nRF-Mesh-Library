@@ -52,6 +52,7 @@ public class TimeSetupServerActivity extends ModelConfigurationActivity {
 
     private static final String TAG = TimeSetupServerActivity.class.getSimpleName();
     private static final long TAI_EPOCH_MILLIS = 946684768000L; // 2000-01-01T00:00:00 TAI (1999-12-31T23:59:28 UTC) in milliseconds
+    private static final short DEFAULT_TAI_UTC_DELTA = 37; // TAI-UTC delta as of December, 2016
 
     private TextView mTaiSecondsText;
     private TextView mSubSecondText;
@@ -425,6 +426,7 @@ public class TimeSetupServerActivity extends ModelConfigurationActivity {
                     
                     // Convert to TAI seconds since epoch 2000-01-01T00:00:00 TAI
                     long timeOfChangeSeconds = (changeTime.getTimeInMillis() - TAI_EPOCH_MILLIS) / 1000;
+                    timeOfChangeSeconds += (mLastReceivedTaiUtcDelta != null ? mLastReceivedTaiUtcDelta : DEFAULT_TAI_UTC_DELTA) * 1000L;
                     
                     // Create TimeZoneOffset from hours
                     TimeZoneOffset newOffset = TimeZoneOffset.encode(timezoneOffsetHours);
@@ -520,6 +522,7 @@ public class TimeSetupServerActivity extends ModelConfigurationActivity {
 
                     // Convert to TAI seconds since epoch 2000-01-01T00:00:00 TAI
                     long timeOfChangeSeconds = (changeTime.getTimeInMillis() - TAI_EPOCH_MILLIS) / 1000;
+                    timeOfChangeSeconds += (mLastReceivedTaiUtcDelta != null ? mLastReceivedTaiUtcDelta : DEFAULT_TAI_UTC_DELTA) * 1000L;
 
                     sendTaiUtcDeltaSet(utcDelta, timeOfChangeSeconds);
 
