@@ -21,6 +21,8 @@ import no.nordicsemi.android.mesh.models.TimeServer;
 import no.nordicsemi.android.mesh.transport.Element;
 import no.nordicsemi.android.mesh.transport.MeshMessage;
 import no.nordicsemi.android.mesh.transport.MeshModel;
+import no.nordicsemi.android.mesh.transport.TaiUtcDeltaGet;
+import no.nordicsemi.android.mesh.transport.TaiUtcDeltaStatus;
 import no.nordicsemi.android.mesh.transport.TimeGet;
 import no.nordicsemi.android.mesh.transport.TimeStatus;
 import no.nordicsemi.android.mesh.transport.TimeZoneGet;
@@ -46,9 +48,15 @@ public class TimeServerActivity extends ModelConfigurationActivity {
     private TextView mNewTimeZoneText;
     private TextView mTimeOfChangeText;
     private TextView mDeviceTimeText;
+    private TextView mNewUtcDeltaText;
+    private TextView mTimeOfUtcDeltaChangeText;
     private Button mActionGetTimeZone;
-    
+    private Button mActionGetUtcDelta;
+
     private Integer mLastReceivedTaiSeconds; // Store last TAI seconds for device time calculation
+    private Short mLastReceivedTaiUtcDelta; // store last TAI-UTC delta for device time calculation
+
+    private TimeZoneOffset mLastReceivedTimezoneOffset; // store last timezone offset for device time calculation
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -69,12 +77,17 @@ public class TimeServerActivity extends ModelConfigurationActivity {
             mNewTimeZoneText = nodeControlsContainer.newTimeZone;
             mTimeOfChangeText = nodeControlsContainer.timeOfChange;
             mDeviceTimeText = nodeControlsContainer.deviceTime;
+            mNewUtcDeltaText = nodeControlsContainer.utcDeltaNew;
+            mTimeOfUtcDeltaChangeText = nodeControlsContainer.timeOfUtcDeltaChange;
 
             mActionRead = nodeControlsContainer.actionRead;
             mActionRead.setOnClickListener(v -> sendTimeGet());
 
             mActionGetTimeZone = nodeControlsContainer.actionGetTimeZone;
             mActionGetTimeZone.setOnClickListener(v -> sendTimeZoneGet());
+
+            mActionGetUtcDelta = nodeControlsContainer.actionGetTimeUtcDelta;
+            mActionGetUtcDelta.setOnClickListener(v -> sendUtcDeltaGet());
 
             mViewModel.getSelectedModel().observe(this, meshModel -> {
                 if (meshModel != null) {
@@ -91,6 +104,8 @@ public class TimeServerActivity extends ModelConfigurationActivity {
         super.enableClickableViews();
         if (mActionGetTimeZone != null && !mActionGetTimeZone.isEnabled())
             mActionGetTimeZone.setEnabled(true);
+        if (mActionGetUtcDelta != null && !mActionGetUtcDelta.isEnabled())
+            mActionGetUtcDelta.setEnabled(true);
     }
 
     @Override
@@ -98,6 +113,8 @@ public class TimeServerActivity extends ModelConfigurationActivity {
         super.disableClickableViews();
         if (mActionGetTimeZone != null)
             mActionGetTimeZone.setEnabled(false);
+        if (mActionGetUtcDelta != null)
+            mActionGetUtcDelta.setEnabled(false);
     }
 
     @Override
@@ -127,6 +144,9 @@ public class TimeServerActivity extends ModelConfigurationActivity {
                 // Convert TAI seconds to human readable time
                 // TAI epoch is 2000-01-01T00:00:00 TAI
                 long currentTimeMillis = TAI_EPOCH_MILLIS + (taiSeconds * 1000L);
+                if (utcDelta != null) {
+                    currentTimeMillis -= (utcDelta * 1000L);
+                }
                 Date date = new Date(currentTimeMillis);
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
                 // Use phone's local timezone instead of UTC
@@ -159,28 +179,34 @@ public class TimeServerActivity extends ModelConfigurationActivity {
             
             if (utcDelta != null) {
                 mUtcDeltaText.setText(getString(R.string.time_utc_delta_display, utcDelta));
+                mLastReceivedTaiUtcDelta = utcDelta;
             } else {
                 mUtcDeltaText.setText(R.string.unknown);
+                mLastReceivedTaiUtcDelta = null;
             }
             
             if (timeZoneOffset != null) {
                 int offsetMinutes = timeZoneOffset * 15;
                 mTimeZoneOffsetText.setText(getString(R.string.time_zone_offset_display, offsetMinutes));
+                mLastReceivedTimezoneOffset = TimeZoneOffset.of(timeZoneOffset);
             } else {
                 mTimeZoneOffsetText.setText(R.string.unknown);
+                mLastReceivedTimezoneOffset = null;
             }
-            
+            updateDeviceTime(mLastReceivedTimezoneOffset, mLastReceivedTaiUtcDelta);
         } else if (meshMessage instanceof TimeZoneStatus) {
             final TimeZoneStatus status = (TimeZoneStatus) meshMessage;
-            
-            mCurrentTimeZoneText.setText(getString(R.string.time_zone_offset_display, 
+
+            mLastReceivedTimezoneOffset = status.getCurrentTimeZoneOffset();
+
+            mCurrentTimeZoneText.setText(getString(R.string.time_zone_offset_display,
                 (int)(status.getCurrentTimeZoneOffset().getHours() * 60)));
-            mNewTimeZoneText.setText(getString(R.string.time_zone_offset_display, 
+            mNewTimeZoneText.setText(getString(R.string.time_zone_offset_display,
                 (int)(status.getNewTimeZoneOffset().getHours() * 60)));
             
             // Calculate device time based on current timezone if we have TAI seconds
-            updateDeviceTime(status.getCurrentTimeZoneOffset());
-            
+            updateDeviceTime(mLastReceivedTimezoneOffset, mLastReceivedTaiUtcDelta);
+
             if (status.getTimeOfChange() != 0) {
                 // Convert TAI seconds to human readable time
                 long changeTimeMillis = TAI_EPOCH_MILLIS + (status.getTimeOfChange() * 1000L);
@@ -191,15 +217,40 @@ public class TimeServerActivity extends ModelConfigurationActivity {
             } else {
                 mTimeOfChangeText.setText(R.string.time_no_change_scheduled);
             }
+        } else if (meshMessage instanceof TaiUtcDeltaStatus) {
+            final TaiUtcDeltaStatus status = (TaiUtcDeltaStatus) meshMessage;
+            short mLastReceivedTaiUtcDelta = status.getCurrentTaiUtcDelta();
+            mUtcDeltaText.setText(getString(R.string.time_utc_delta_display, mLastReceivedTaiUtcDelta));
+            mNewUtcDeltaText.setText(getString(R.string.time_utc_delta_display, status.getNewTaiUtcDelta()));
+
+            // Calculate device time based on current timezone if we have TAI seconds
+            updateDeviceTime(mLastReceivedTimezoneOffset, mLastReceivedTaiUtcDelta);
+
+            if (status.getTimeOfChange() != 0) {
+                // Convert TAI seconds to human readable time
+                long changeTimeMillis = TAI_EPOCH_MILLIS + (status.getTimeOfChange() * 1000L);
+                Date date = new Date(changeTimeMillis);
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+                sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
+                mTimeOfUtcDeltaChangeText.setText(getString(R.string.time_change_display, sdf.format(date)));
+            } else {
+                mTimeOfUtcDeltaChangeText.setText(R.string.time_no_change_scheduled);
+            }
+
         }
         hideProgressBar();
     }
 
-    private void updateDeviceTime(TimeZoneOffset currentTimeZoneOffset) {
+    private void updateDeviceTime(TimeZoneOffset currentTimeZoneOffset, Short taiUtcDelta) {
         if (mLastReceivedTaiSeconds != null && mLastReceivedTaiSeconds != 0) {
             // Convert TAI seconds to UTC time
             long utcTimeMillis = TAI_EPOCH_MILLIS + (mLastReceivedTaiSeconds * 1000L);
-            
+
+            // Apply TAI-UTC delta
+            if (taiUtcDelta != null) {
+              utcTimeMillis -= (taiUtcDelta * 1000L);
+            }
+
             // Apply device timezone offset
             double offsetHours = currentTimeZoneOffset.getHours();
             long deviceTimeMillis = utcTimeMillis + (long)(offsetHours * 60 * 60 * 1000);
@@ -250,6 +301,28 @@ public class TimeServerActivity extends ModelConfigurationActivity {
 
                     final TimeZoneGet timeZoneGet = new TimeZoneGet(appKey);
                     sendAcknowledgedMessage(address, timeZoneGet);
+                } else {
+                    mViewModel.displaySnackBar(this, mContainer, getString(R.string.error_no_app_keys_bound), Snackbar.LENGTH_LONG);
+                }
+            }
+        }
+    }
+
+    public void sendUtcDeltaGet() {
+        if (!checkConnectivity(mContainer)) return;
+        final Element element = mViewModel.getSelectedElement().getValue();
+        if (element != null) {
+            final MeshModel model = mViewModel.getSelectedModel().getValue();
+            if (model != null) {
+                if (!model.getBoundAppKeyIndexes().isEmpty()) {
+                    final int appKeyIndex = model.getBoundAppKeyIndexes().get(0);
+                    final ApplicationKey appKey = mViewModel.getNetworkLiveData().getMeshNetwork().getAppKey(appKeyIndex);
+
+                    final int address = element.getElementAddress();
+                    Log.v(TAG, "Sending TaiUtcDeltaGet message to element's unicast address: " + MeshAddress.formatAddress(address, true));
+
+                    final TaiUtcDeltaGet taiUtcDeltaGet = new TaiUtcDeltaGet(appKey);
+                    sendAcknowledgedMessage(address, taiUtcDeltaGet);
                 } else {
                     mViewModel.displaySnackBar(this, mContainer, getString(R.string.error_no_app_keys_bound), Snackbar.LENGTH_LONG);
                 }

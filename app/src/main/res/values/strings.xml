@@ -737,8 +737,10 @@
     <string name="title_time_setup_server_controls">Time Setup Server Controls</string>
     <string name="action_time_read">READ TIME</string>
     <string name="action_time_zone_read">READ TIMEZONE</string>
+    <string name="action_time_utc_delta_read">READ UTC DELTA</string>
     <string name="action_time_set">SET TIME</string>
     <string name="action_time_zone_set">SET TIMEZONE</string>
+    <string name="action_time_utc_delta_set">SET UTC DELTA</string>
     <string name="time_current_label">Current Time</string>
     <string name="time_current_display">%s UTC</string>
     <string name="time_current_display_local">%s</string>
@@ -753,7 +755,9 @@
     <string name="time_authority_yes">Yes</string>
     <string name="time_authority_no">No</string>
     <string name="time_utc_delta_label">UTC Delta:</string>
+    <string name="time_utc_delta_new_label">New UTC Delta:</string>
     <string name="time_utc_delta_display">%d s</string>
+    <string name="time_utc_delta_change_label">Change UTC Delta:</string>
     <string name="time_zone_offset_label">Zone Offset:</string>
     <string name="time_zone_offset_display">%+d min</string>
     <string name="time_zone_current_label">Current Timezone:</string>
@@ -761,6 +765,11 @@
     <string name="time_change_label">Change Time:</string>
     <string name="time_change_display">%s UTC</string>
     <string name="time_no_change_scheduled">No change scheduled</string>
+
+    <string name="title_tai_utc_delta">Set TAI-UTC Delta</string>
+    <string name="hint_tai_utc_delta">Difference in seconds between TAI and UTC</string>
+    <string name="error_empty_tai_utc_delta">TAI-UTC Delta cannot be empty!</string>
+    <string name="error_tai_utc_delta_out_of_range">-255 &lt;= Tai-UTC Delta &lt;= 32512</string>
     
     <!-- Generic Battery Server strings -->
     <string name="title_generic_battery_controls">Generic Battery Controls</string>

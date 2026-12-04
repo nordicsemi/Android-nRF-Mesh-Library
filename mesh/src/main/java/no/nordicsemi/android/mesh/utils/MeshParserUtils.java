@@ -818,4 +818,13 @@ public class MeshParserUtils {
         return ttl <= 0x7F;
     }
 
+    /**
+     * Validates time TAI-UTC delta.
+     *
+     * @param delta time TAI-UTC delta.
+     * @return true if valid or false otherwise.
+     */
+    public static boolean isValidTimeUtcDelta(final short delta) {
+        return delta >= -255 && delta <= 32512;
+    }
 }
