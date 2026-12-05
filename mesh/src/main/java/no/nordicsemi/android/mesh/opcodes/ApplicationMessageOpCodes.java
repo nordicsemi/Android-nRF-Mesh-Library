@@ -575,6 +575,21 @@ public class ApplicationMessageOpCodes {
     public static final int GENERIC_MANUFACTURER_PROPERTY_SET = 0x44;
 
     /**
+     * Opcode for the "TAI-UTC Delta Get" message
+     */
+    public static final int TAI_UTC_DELTA_GET = 0x823E;
+
+    /**
+     * Opcode for the "TAI-UTC Delta Set" message
+     */
+    public static final int TAI_UTC_DELTA_SET = 0x823F;
+
+    /**
+     * Opcode for the "TAI-UTC Delta Status" message
+     */
+    public static final int TAI_UTC_DELTA_STATUS = 0x8240;
+
+    /**
      * Opcode for the "Time Get" message
      */
     public static final int TIME_GET = 0x8237;
