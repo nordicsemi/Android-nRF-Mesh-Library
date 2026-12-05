@@ -269,6 +269,7 @@ public class TimeSetupServerActivity extends ModelConfigurationActivity {
             if (status.getTimeOfChange() != 0) {
                 // Convert TAI seconds to human readable time
                 long changeTimeMillis = TAI_EPOCH_MILLIS + (status.getTimeOfChange() * 1000L);
+                changeTimeMillis -= (mLastReceivedTaiUtcDelta != null ? mLastReceivedTaiUtcDelta : DEFAULT_TAI_UTC_DELTA) * 1000L;
                 Date date = new Date(changeTimeMillis);
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
                 sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
@@ -288,6 +289,7 @@ public class TimeSetupServerActivity extends ModelConfigurationActivity {
             if (status.getTimeOfChange() != 0) {
                 // Convert TAI seconds to human readable time
                 long changeTimeMillis = TAI_EPOCH_MILLIS + (status.getTimeOfChange() * 1000L);
+                changeTimeMillis -= status.getCurrentTaiUtcDelta() * 1000L;
                 Date date = new Date(changeTimeMillis);
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
                 sdf.setTimeZone(TimeZone.getTimeZone("UTC"));

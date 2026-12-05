@@ -36,6 +36,7 @@ public class TimeServerActivity extends ModelConfigurationActivity {
 
     private static final String TAG = TimeServerActivity.class.getSimpleName();
     private static final long TAI_EPOCH_MILLIS = 946684768000L; // 2000-01-01T00:00:00 TAI (1999-12-31T23:59:28 UTC) in milliseconds
+    private static final short DEFAULT_TAI_UTC_DELTA = 37; // TAI-UTC delta as of December, 2016
 
     private TextView mTaiSecondsText;
     private TextView mSubSecondText;
@@ -210,6 +211,7 @@ public class TimeServerActivity extends ModelConfigurationActivity {
             if (status.getTimeOfChange() != 0) {
                 // Convert TAI seconds to human readable time
                 long changeTimeMillis = TAI_EPOCH_MILLIS + (status.getTimeOfChange() * 1000L);
+                changeTimeMillis -= (mLastReceivedTaiUtcDelta != null ? mLastReceivedTaiUtcDelta : DEFAULT_TAI_UTC_DELTA) * 1000L;
                 Date date = new Date(changeTimeMillis);
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
                 sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
@@ -229,6 +231,7 @@ public class TimeServerActivity extends ModelConfigurationActivity {
             if (status.getTimeOfChange() != 0) {
                 // Convert TAI seconds to human readable time
                 long changeTimeMillis = TAI_EPOCH_MILLIS + (status.getTimeOfChange() * 1000L);
+                changeTimeMillis -= status.getCurrentTaiUtcDelta() * 1000L;
                 Date date = new Date(changeTimeMillis);
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
                 sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
