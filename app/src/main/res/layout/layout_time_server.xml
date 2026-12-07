@@ -354,6 +354,69 @@
                     app:layout_constraintTop_toTopOf="@+id/device_time_label" />
 
                 <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/utc_delta_new_label"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/activity_horizontal_margin"
+                    android:layout_marginTop="@dimen/activity_vertical_margin"
+                    android:layout_marginEnd="@dimen/activity_horizontal_margin"
+                    android:gravity="start"
+                    android:paddingStart="@dimen/item_padding_start"
+                    android:paddingEnd="@dimen/item_padding_end"
+                    android:text="@string/time_utc_delta_new_label"
+                    android:textSize="18sp"
+                    app:layout_constraintEnd_toStartOf="@id/utc_delta"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/device_time_label" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/utc_delta_new"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/activity_horizontal_margin"
+                    android:layout_marginEnd="@dimen/activity_horizontal_margin"
+                    android:gravity="end"
+                    android:paddingStart="@dimen/item_padding_start"
+                    android:paddingEnd="@dimen/item_padding_end"
+                    android:text="@string/unknown"
+                    android:textSize="18sp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/utc_delta_new_label"
+                    app:layout_constraintTop_toTopOf="@+id/utc_delta_new_label" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/time_of_utc_delta_change_label"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/activity_horizontal_margin"
+                    android:layout_marginTop="@dimen/activity_vertical_margin"
+                    android:layout_marginEnd="@dimen/activity_horizontal_margin"
+                    android:gravity="start"
+                    android:paddingStart="@dimen/item_padding_start"
+                    android:paddingEnd="@dimen/item_padding_end"
+                    android:text="@string/time_utc_delta_change_label"
+                    android:textSize="18sp"
+                    app:layout_constraintEnd_toStartOf="@id/time_of_utc_delta_change"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/utc_delta_new_label" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/time_of_utc_delta_change"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/activity_horizontal_margin"
+                    android:layout_marginEnd="@dimen/activity_horizontal_margin"
+                    android:layout_marginBottom="@dimen/activity_vertical_margin"
+                    android:gravity="end"
+                    android:paddingStart="@dimen/item_padding_start"
+                    android:paddingEnd="@dimen/item_padding_end"
+                    android:text="@string/unknown"
+                    android:textSize="18sp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/time_of_utc_delta_change_label"
+                    app:layout_constraintTop_toTopOf="@+id/time_of_utc_delta_change_label" />
+
+                <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/new_time_zone_label"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -367,7 +430,7 @@
                     android:textSize="18sp"
                     app:layout_constraintEnd_toStartOf="@id/new_time_zone"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/device_time_label" />
+                    app:layout_constraintTop_toBottomOf="@id/time_of_utc_delta_change_label" />
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/new_time_zone"
@@ -436,6 +499,18 @@
                 android:layout_marginEnd="8dp"
                 android:padding="@dimen/item_padding_end"
                 android:text="@string/action_time_read"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@+id/action_get_time_utc_delta"
+                app:layout_constraintTop_toBottomOf="@id/div3" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/action_get_time_utc_delta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginEnd="8dp"
+                android:padding="@dimen/item_padding_end"
+                android:text="@string/action_time_utc_delta_read"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="@+id/action_get_time_zone"
                 app:layout_constraintTop_toBottomOf="@id/div3" />

@@ -529,6 +529,10 @@ class DefaultNoOperationMessageState extends MeshMessageState {
                     final SchedulerStatus schedulerStatus = new SchedulerStatus(message);
                     mInternalTransportCallbacks.updateMeshNetwork(schedulerStatus);
                     mMeshStatusCallbacks.onMeshMessageReceived(message.getSrc(), schedulerStatus);
+                } else if (message.getOpCode() == ApplicationMessageOpCodes.TAI_UTC_DELTA_STATUS) {
+                    final TaiUtcDeltaStatus taiUtcDeltaStatus = new TaiUtcDeltaStatus(message);
+                    mInternalTransportCallbacks.updateMeshNetwork(taiUtcDeltaStatus);
+                    mMeshStatusCallbacks.onMeshMessageReceived(message.getSrc(), taiUtcDeltaStatus);
                 } else if (message.getOpCode() == ApplicationMessageOpCodes.TIME_ZONE_STATUS) {
                     final TimeZoneStatus timeZoneStatus = new TimeZoneStatus(message);
                     mInternalTransportCallbacks.updateMeshNetwork(timeZoneStatus);
